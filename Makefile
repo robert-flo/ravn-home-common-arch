@@ -1,15 +1,32 @@
-.PHONY: all build srcinfo clean check
+# Atajos del hijo -arch: lo manda robert-flo/pj-template-arch (plantillas/hijo/Makefile); no lo
+# edites en el hijo (./pa regenera). Modelo ravn-webapps-arch: make all en una pasada.
+.DEFAULT_GOAL := help
 
-all: build
+.PHONY: help all build install clean update-upstream sync listo check
 
-srcinfo:
+help:
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z0-9-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(firstword $(MAKEFILE_LIST))
+
+all: clean update-upstream build install ## Clean, update from upstream, build and install in one pass
+
+build: ## Build package with makepkg
+	makepkg -s --noconfirm
+
+install: ## Build and install locally (makepkg -si)
+	makepkg -si --noconfirm
+
+update-upstream: ## Check and update PKGBUILD from upstream, then refresh .SRCINFO
+	scripts/update-local.sh
 	makepkg --printsrcinfo > .SRCINFO
 
-build:
-	makepkg -f
+clean: ## Clean build artifacts
+	rm -rf src pkg *.tar.gz *.pkg.tar.zst
 
-check:
-	namcap PKGBUILD 2>/dev/null || true
+sync: ## Sube template_ref al último main de pj-template-arch, regenera y corre check
+	@./pa sync
 
-clean:
-	rm -rf pkg/ src/ *.pkg.tar.* *.log
+listo: ## git pull + template + generar + check
+	@./pa listo
+
+check: ## Corre ./pa check (genera y verifica)
+	@./pa check
