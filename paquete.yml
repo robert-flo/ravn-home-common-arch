@@ -1,6 +1,6 @@
 pkgname: ravn-home-common
 fuente: robert-flo/ravn-home-common
 canal: stable
-template_ref: "1ef92d9ebbb2d6016ddcc0b306a43a07d6b13b5d"
+template_ref: "78606d2d60359af2c1455ef14eda669f11762ee3"
 extras:
   - ravn-home-common-0.1.1.tar.gz
